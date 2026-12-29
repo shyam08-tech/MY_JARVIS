@@ -15,4 +15,5 @@ requests>=2.31
 ddgs>=9.0
 python-dotenv>=1.0
 google-genai>=1.0
+Send2Trash>=1.8
 win10toast>=0.9

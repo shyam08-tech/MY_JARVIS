@@ -15,10 +15,12 @@ def _install_crash_logger() -> None:
 
     def _hook(exc_type, exc_val, exc_tb):
         try:
+            from jarvis.security import redact_secrets
+
             ts = time.strftime("%Y-%m-%d %H:%M:%S")
+            text = "".join(traceback.format_exception(exc_type, exc_val, exc_tb))
             with log_path.open("a", encoding="utf-8") as f:
-                f.write(f"\n[{ts}] UNCAUGHT EXCEPTION:\n")
-                traceback.print_exception(exc_type, exc_val, exc_tb, file=f)
+                f.write(f"\n[{ts}] UNCAUGHT EXCEPTION:\n{redact_secrets(text)}\n")
         except Exception:
             pass
         sys.__excepthook__(exc_type, exc_val, exc_tb)
@@ -161,6 +163,9 @@ def run_console(config: JarvisConfig) -> int:
 
 def main() -> int:
     _install_crash_logger()
+    from jarvis.security import harden_local_permissions
+
+    harden_local_permissions()
     parser = argparse.ArgumentParser(description="J.A.R.V.I.S. — Personal Voice Assistant for Windows")
     parser.add_argument("--no-gui", action="store_true", help="Run in terminal/console mode without the HUD")
     parser.add_argument("--standby", action="store_true", help="Start quietly as standby orb on desktop (no startup pop/greeting)")
